@@ -124,3 +124,29 @@ class MainActivity : Activity() {
         }
     }
 }
+
+/**
+ * Puerta de entrada sin pantalla para el juego (Monika After Story):
+ *   shimejioverlay://start?pack=2D&scale=1.5   -> inicia el shimeji
+ *   shimejioverlay://stop                      -> lo detiene
+ * Se abre con renpy.open_url(...) y se cierra al instante, así el juego no pierde el foco.
+ */
+class LaunchActivity : Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val uri = intent?.data
+        val i = Intent(this, OverlayService::class.java)
+        if (uri?.host == "stop") {
+            i.action = OverlayService.ACTION_STOP
+            startService(i)
+        } else if (!Settings.canDrawOverlays(this)) {
+            Toast.makeText(this, "Falta el permiso «Mostrar sobre otras apps» en Shimeji Overlay.", Toast.LENGTH_LONG).show()
+        } else {
+            i.action = OverlayService.ACTION_START
+            uri?.getQueryParameter("pack")?.let { i.putExtra(OverlayService.EXTRA_PACK, it) }
+            uri?.getQueryParameter("scale")?.let { i.putExtra(OverlayService.EXTRA_SCALE, it) }
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
+        }
+        finish()
+    }
+}

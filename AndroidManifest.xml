@@ -21,6 +21,21 @@
             </intent-filter>
         </activity>
 
+        <!-- Enlace profundo para que el juego inicie/detenga el shimeji (sin pantalla) -->
+        <activity
+            android:name=".LaunchActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="shimejioverlay" />
+            </intent-filter>
+        </activity>
+
         <!-- exported: el submod de Monika After Story lo inicia/detiene con un Intent explícito -->
         <service
             android:name=".OverlayService"
