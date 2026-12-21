@@ -1,0 +1,31 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Organizar archivos
+        run: |
+          mkdir -p app/src/main/java/com/shimeji/overlay app/src/main/res/drawable-nodpi app/src/main/assets
+          mv MainActivity.kt OverlayService.kt Shimeji.kt app/src/main/java/com/shimeji/overlay/
+          mv AndroidManifest.xml app/src/main/
+          mv ic_launcher.png app/src/main/res/drawable-nodpi/
+          mv app.build.gradle.kts app/build.gradle.kts
+          unzip -q sprites-2D.zip -d app/src/main/assets
+          unzip -q sprites-3D.zip -d app/src/main/assets
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShimejiOverlay-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
